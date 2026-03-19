@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>матрица: код принят</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', Courier, monospace;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* основной контейнер с матричным дождём */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            display: flex;
+            justify-content: space-around;
+            opacity: 0.4; /* легкий полупрозрачный фон, чтобы текст читался */
+        }
+
+        /* колонки с цифрами */
+        .column {
+            display: flex;
+            flex-direction: column;
+            animation: fall linear infinite;
+            color: #0f0;
+            font-size: 1.4rem;
+            line-height: 1.2;
+            text-shadow: 0 0 5px #0f0, 0 0 10px #0f0;
+            white-space: pre;
+            user-select: none;
+            font-weight: bold;
+            writing-mode: vertical-rl; /* вертикально, как в матрице */
+            text-orientation: upright;
+            letter-spacing: -5px; /* немного уплотним вертикальные символы */
+        }
+
+        /* разные скорости и задержки для каждой колонки */
+        .col1 { animation-duration: 14s; animation-delay: -2s; }
+        .col2 { animation-duration: 18s; animation-delay: -5s; }
+        .col3 { animation-duration: 22s; animation-delay: -8s; }
+        .col4 { animation-duration: 16s; animation-delay: 0s; }
+        .col5 { animation-duration: 20s; animation-delay: -12s; }
+        .col6 { animation-duration: 24s; animation-delay: -3s; }
+        .col7 { animation-duration: 19s; animation-delay: -7s; }
+        .col8 { animation-duration: 21s; animation-delay: -15s; }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100%);
+            }
+            100% {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* главный текст — стиль "код" с глитчем */
+        .message-container {
+            position: relative;
+            z-index: 10;
+            background-color: rgba(0, 10, 0, 0.7);
+            backdrop-filter: blur(2px);
+            border: 2px solid #0f0;
+            box-shadow: 0 0 30px #0f0, 0 0 60px #0f0 inset;
+            padding: 2.5rem 3.5rem;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 90vw;
+            animation: flicker 3s infinite alternate, borderPulse 2s infinite ease-in-out;
+        }
+
+        .glitch-text {
+            font-size: clamp(2rem, 10vw, 5rem);
+            font-weight: 900;
+            color: #0f0;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            line-height: 1.3;
+            text-shadow: 
+                -3px -3px 0 #0a0,
+                3px 3px 0 #003300,
+                0 0 20px #0f0,
+                0 0 40px #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            position: relative;
+            animation: glitch 1.8s infinite steps(1);
+            white-space: nowrap;
+        }
+
+        /* маленький подтекст в стиле терминала */
+        .terminal-prompt {
+            color: #0f0;
+            font-size: 1.2rem;
+            margin-top: 15px;
+            text-align: left;
+            border-top: 1px dashed #0f0;
+            padding-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            opacity: 0.9;
+        }
+
+        .cursor {
+            width: 12px;
+            height: 20px;
+            background-color: #0f0;
+            display: inline-block;
+            animation: blink 1s infinite;
+            box-shadow: 0 0 8px #0f0;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        @keyframes glitch {
+            0% { transform: skew(0deg, 0deg); opacity: 1; }
+            5% { transform: skew(3deg, 1deg); opacity: 0.8; text-shadow: 4px 0 red, -4px 0 blue; }
+            10% { transform: skew(-2deg, -1deg); opacity: 0.9; text-shadow: -4px 0 cyan, 4px 0 magenta; }
+            15% { transform: skew(0deg, 0deg); opacity: 1; text-shadow: -3px -3px 0 #0a0, 3px 3px 0 #003300, 0 0 20px #0f0; }
+            100% { transform: skew(0deg, 0deg); }
+        }
+
+        @keyframes flicker {
+            0% { box-shadow: 0 0 20px #0f0, 0 0 40px #0f0 inset; border-color: #0f0; }
+            50% { box-shadow: 0 0 40px #0f0, 0 0 80px #0f0 inset; border-color: #afa; }
+            100% { box-shadow: 0 0 15px #0f0, 0 0 30px #0f0 inset; border-color: #0f0; }
+        }
+
+        @keyframes borderPulse {
+            0% { border-width: 2px; }
+            50% { border-width: 4px; }
+            100% { border-width: 2px; }
+        }
+
+        /* чтобы текст не растягивался на мобильных */
+        @media (max-width: 600px) {
+            .glitch-text {
+                white-space: normal;
+                word-break: break-word;
+                font-size: 2.2rem;
+            }
+            .message-container {
+                padding: 1.5rem 1.8rem;
+            }
+        }
+
+        /* мелкий шум поверх всего, для атмосферы */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,20,0,0.1) 0px, rgba(0,50,0,0.1) 2px, transparent 3px, transparent 5px);
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+    <!-- колонки с падающими цифрами (матричный дождь) -->
+    <div class="matrix-bg">
+        <div class="column col1">01001101 01100001 01110100 01110010 01101001 01111000 00100000 01101011 01101111 01100100 00100000 00110001 00111000 00111001</div>
+        <div class="column col2">00110010 00110000 00110010 00110100 00101110 00101110 00101110 00100000 01000110 01000001 01001001 01001100</div>
+        <div class="column col3">00100111 00100000 00100111 01100010 01111001 01110100 01100101 01110011 00100000 01101111 01100110 01100110</div>
+        <div class="column col4">01111010 01100101 01110010 01101111 01100100 01111001 01101110 01100101 00100000 01100011 01101111 01110010 01100101</div>
+        <div class="column col5">00110000 00110001 00110010 00110011 00110100 00110101 00110110 00110111 00111000 00111001 01100001 01100010 01100011</div>
+        <div class="column col6">10101010 11001100 11110000 00101101 00101101 00111110 00100000 01110010 01100101 01100001 01100100 01111001</div>
+        <div class="column col7">01001001 01001110 01001001 01010100 00111010 00100000 01110011 01100101 01110001 01110101 01100101 01101110 01100011 01100101</div>
+        <div class="column col8">11100011 10000010 10111100 00100111 01101110 01101111 01110111 00100000 01101100 01101111 01100001 01100100</div>
+    </div>
+
+    <!-- лёгкий наложенный шум (эффект старого экрана) -->
+    <div class="noise"></div>
+
+    <!-- центральное сообщение с анимацией -->
+    <div class="message-container">
+        <div class="glitch-text" aria-label="ПОШЕЛ НАЗУЙ УЕБОК ЛЮБИМЫЙ МОЙ">
+            ПОШЕЛ НАЗУЙ<br>УЕБОК ЛЮБИМЫЙ МОЙ
+        </div>
+        
+        <!-- строчка как в терминале: мигающий курсор и цифры -->
+        <div class="terminal-prompt">
+            <span style="color: #8f8;">[root@matrix ~]#</span>
+            <span style="color: #0f0;">echo "0x4A 0x75 0x73 0x74 0x20 0x66 0x6F 0x72 0x20 0x79 0x6F 0x75"</span>
+            <span class="cursor"></span>
+        </div>
+        <div style="color: #0f0; font-size: 0.9rem; margin-top: 5px; opacity: 0.7;">
+            ⚡ код принят. система: {ПОШЕЛ_НАЗУЙ_УЕБОК_ЛЮБИМЫЙ_МОЙ} 
+        </div>
+    </div>
+
+    <!-- дополнительный дождь из цифр внизу (реальные цифры) -->
+    <div style="position: fixed; bottom: 10px; left: 10px; color: #0f0; font-size: 12px; opacity: 0.3; z-index: 20; pointer-events: none; font-family: monospace;">
+        01101000 01100101 01101100 01101100 01101111 00100000 01110111 01101111 01110010 01101100 01100100
+    </div>
+    <div style="position: fixed; top: 10px; right: 10px; color: #0f0; font-size: 12px; opacity: 0.2; z-index: 20; pointer-events: none; font-family: monospace;">
+        0x0D 0x0A 0x1B 0x7E 0x3E 0x23
+    </div>
+</body>
+      </html>
